@@ -225,7 +225,7 @@
       (d.saved||[]).forEach(r=>addRow('saved',r));
       (d.back||[]).forEach(r=>addRow('back',r));
     }
-    if(!$('date').value) $('date').value = new Date().toLocaleDateString('en-CA');
+    setToday();
     if(!$('location').value) $('location').value = 'R040';
     ['rec','saved','back'].forEach(t=>{ if(!$(templates[t].list).children.length) addRow(t); });
     update();
@@ -254,6 +254,16 @@
     L.push(...(rec.length ? rec.map(r=>'• ' + [r.name,r.note].filter(Boolean).join(' — ')) : ['—']));
     return L.join('\n');
   }
+
+  const today = () => new Date().toLocaleDateString('en-CA');
+  let lastDay = today();
+  function setToday(){ $('date').value = today(); lastDay = $('date').value; }
+  function checkDay(){
+    if(today() !== lastDay){ setToday(); update(); }
+  }
+  setInterval(checkDay, 60000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkDay(); });
+  window.addEventListener('focus', checkDay);
 
   function toast(msg){
     const t=$('toast'); t.textContent=msg; t.classList.add('show');
@@ -286,7 +296,7 @@
   $('clearBtn').onclick = ()=>{
     fields.forEach(f=>$(f).value='');
     ['rec','saved','back'].forEach(t=>{ $(templates[t].list).innerHTML=''; addRow(t); });
-    $('date').value = new Date().toLocaleDateString('en-CA');
+    setToday();
     $('location').value = 'R040';
     update(); toast('Cleared');
   };
