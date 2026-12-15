@@ -212,6 +212,7 @@
     const s = sum(d.saved), b = sum(d.back);
     $('totalSaved').textContent = $('statSaved').textContent = fmt(s);
     $('totalBack').textContent  = $('statBack').textContent  = fmt(b);
+    d.savedAt = Date.now();
     try{ localStorage.setItem(KEY, JSON.stringify(d)); $('status').textContent='Saved on this device automatically.'; }
     catch(e){ $('status').textContent='Auto-save unavailable here. Use Copy Note before closing.'; }
   }
@@ -219,6 +220,8 @@
   function load(){
     let d=null;
     try{ d = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+    if(d && (d.savedAt||0) < lastResetTime()) d = null;
+    resetMark = lastResetTime();
     if(d){
       fields.forEach(f=>{ if(d[f]!=null) $(f).value=d[f]; });
       (d.rec||[]).forEach(r=>addRow('rec',r));
@@ -258,10 +261,20 @@
   const today = () => new Date().toLocaleDateString('en-CA');
   let lastDay = today();
   function setToday(){ $('date').value = today(); lastDay = $('date').value; }
+  // Most recent 11:59 PM that has already passed
+  function lastResetTime(){
+    const now = new Date();
+    const r = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 0, 0);
+    if(now < r) r.setDate(r.getDate() - 1);
+    return r.getTime();
+  }
+  let resetMark = 0;
   function checkDay(){
+    const r = lastResetTime();
+    if(resetMark && r > resetMark){ resetMark = r; resetAll(); toast('Reset for the new day'); return; }
     if(today() !== lastDay){ setToday(); update(); }
   }
-  setInterval(checkDay, 60000);
+  setInterval(checkDay, 30000);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkDay(); });
   window.addEventListener('focus', checkDay);
 
@@ -293,13 +306,14 @@
   fields.forEach(f=>{ $(f).addEventListener('input',update); $(f).addEventListener('change',update); });
   $('copyBtn').onclick = copy;
   $('shareBtn').onclick = share;
-  $('clearBtn').onclick = ()=>{
+  function resetAll(){
     fields.forEach(f=>$(f).value='');
     ['rec','saved','back'].forEach(t=>{ $(templates[t].list).innerHTML=''; addRow(t); });
     setToday();
     $('location').value = 'R040';
-    update(); toast('Cleared');
-  };
+    update();
+  }
+  $('clearBtn').onclick = ()=>{ resetAll(); toast('Cleared'); };
 
   load();
 })();
