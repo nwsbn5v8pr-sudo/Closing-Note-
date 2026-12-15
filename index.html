@@ -160,7 +160,7 @@
   const templates = {
     rec:   { list:'recList',   cls:'rec',   cols:[{k:'name',ph:'Name'},{k:'note',ph:'What they did',cls:'note'}] },
     saved: { list:'savedList', cls:'saved', cols:[{k:'task',ph:'Select',options:['Call-Out','Early-Out','Late-In','FTN']},{k:'hours',ph:'0.0',num:true}] },
-    back:  { list:'backList',  cls:'back',  cols:[{k:'reason',ph:'e.g. Call-out coverage'},{k:'hours',ph:'0.0',num:true}] }
+    back:  { list:'backList',  cls:'back',  cols:[{k:'reason',ph:'Select',options:['Call-Out Coverage','Extension','Added Shift']},{k:'hours',ph:'0.0',num:true}] }
   };
 
   function addRow(type, data){
